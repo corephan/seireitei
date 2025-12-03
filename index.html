@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Seireitei Glitch • VN Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 55%, #000 100%);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .game-container {
+      max-width: 640px;
+      width: 100%;
+      padding: 1.75rem 1.5rem 1.25rem;
+      border-radius: 1.25rem;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow:
+        0 22px 50px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(18px);
+    }
+
+    .title {
+      font-size: 0.8rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #a5b4fc;
+      margin-bottom: 0.35rem;
+    }
+
+    .subtitle {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin-bottom: 1rem;
+    }
+
+    .text {
+      white-space: pre-wrap;
+      line-height: 1.7;
+      font-size: 0.95rem;
+      color: #e5e7eb;
+      margin-bottom: 1.5rem;
+      min-height: 140px;
+    }
+
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .choice {
+      all: unset;
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      text-align: center;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0ea5e9, #22c55e);
+      color: #0b1220;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        transform 0.08s ease,
+        box-shadow 0.08s ease,
+        filter 0.08s ease;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.35);
+    }
+
+    .choice:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 40px rgba(34, 197, 94, 0.5);
+      filter: brightness(1.03);
+    }
+
+    .choice:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.8);
+      filter: brightness(0.98);
+    }
+
+    .choice.secondary {
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.9);
+    }
+
+    .choice.secondary:hover {
+      background: rgba(15, 23, 42, 1);
+      border-color: #38bdf8;
+      box-shadow: 0 14px 30px rgba(8, 47, 73, 0.85);
+    }
+
+    .footer {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: #9ca3af;
+      text-align: right;
+      opacity: 0.7;
+    }
+
+    @media (max-width: 600px) {
+      .game-container {
+        padding: 1.25rem 1rem 1rem;
+        border-radius: 1rem;
+      }
+      .text {
+        min-height: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="title">Seireitei Glitch</div>
+    <div class="subtitle">Visual Novel Demo</div>
+    <div id="text" class="text"></div>
+    <div id="choices" class="choices"></div>
+    <div class="footer">Made with plain HTML + JavaScript</div>
+  </div>
+
+  <script>
+    // === KỊCH BẢN GAME ===
+    const script = {
+      start: {
+        text:
+          "Trời tối.\n" +
+          "Anh mở mắt ra, thấy mình đang đứng giữa Seireitei phiên bản lỗi.\n" +
+          "Trước mặt anh là hai con đường: một đường sáng choang, một đường tối thui.\n",
+        choices: [
+          { label: "Đi đường sáng", next: "bright_path" },
+          { label: "Đi đường tối", next: "dark_path" }
+        ]
+      },
+      bright_path: {
+        text:
+          "Anh bước lên con đường sáng.\n" +
+          "Gió thổi thoảng mùi trà nóng và tiếng cãi nhau của mấy thằng đội trưởng.\n" +
+          "Ở cuối đường là một căn nhà có treo cờ Đội 13.\n",
+        choices: [
+          { label: "Gõ cửa", next: "door_knock" },
+          { label: "Quay lại chỗ cũ", next: "start" }
+        ]
+      },
+      dark_path: {
+        text:
+          "Anh bước vào con đường tối.\n" +
+          "Không có tiếng động, chỉ có cảm giác ai đó đang nhìn xuyên qua sọ anh.\n" +
+          "Một bảng hiệu phát sáng: “PHÒNG THÍ NGHIỆM – KHÔNG PHẬN SỰ MIỄN VÀO”.\n",
+        choices: [
+          { label: "Bất chấp vào luôn", next: "lab_inside" },
+          { label: "Quay lại chỗ cũ", next: "start" }
+        ]
+      },
+      door_knock: {
+        text:
+          "Anh gõ cửa.\n" +
+          "Cánh cửa mở ra, một giọng nói quen quen: “Tới rồi à, tụi anh chờ chú lâu lắm rồi.”\n" +
+          "Mọi thứ trắng xoá.\n\n" +
+          "GOOD ENDING: HOME SWEET HOME.\n",
+        choices: [] // ending
+      },
+      lab_inside: {
+        text:
+          "Cửa tự động mở ra. Không khí mùi thuốc và kim loại.\n" +
+          "Một bóng người quay lại nhìn anh, nụ cười rất không lành.\n" +
+          "Anh chỉ kịp nghĩ: “À chết rồi.”\n\n" +
+          "BAD ENDING: NGU.\n",
+        choices: [] // ending
+      }
+    };
+
+    let currentSceneId = "start";
+
+    function renderScene() {
+      const scene = script[currentSceneId];
+      const textEl = document.getElementById("text");
+      const choicesEl = document.getElementById("choices");
+
+      if (!scene) {
+        textEl.textContent = "Lỗi kịch bản: không tìm thấy scene \"" + currentSceneId + "\".";
+        choicesEl.innerHTML = "";
+        return;
+      }
+
+      textEl.textContent = scene.text;
+      choicesEl.innerHTML = "";
+
+      // Nếu không có choice -> ending, cho nút chơi lại
+      if (!scene.choices || scene.choices.length === 0) {
+        const replayBtn = document.createElement("button");
+        replayBtn.className = "choice secondary";
+        replayBtn.textContent = "Chơi lại từ đầu";
+        replayBtn.addEventListener("click", () => {
+          currentSceneId = "start";
+          renderScene();
+        });
+        choicesEl.appendChild(replayBtn);
+        return;
+      }
+
+      // Render các lựa chọn
+      scene.choices.forEach((choice, index) => {
+        const btn = document.createElement("button");
+        btn.className = "choice" + (index > 0 ? " secondary" : "");
+        btn.textContent = choice.label;
+        btn.addEventListener("click", () => {
+          currentSceneId = choice.next;
+          renderScene();
+        });
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderScene);
+  </script>
+</body>
+</html>
